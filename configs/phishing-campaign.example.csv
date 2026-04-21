@@ -1,0 +1,11 @@
+recipient,sent_at,opened,clicked,reported,repeat_clicker
+alice@example.com,2026-03-01T09:00:00Z,1,0,1,0
+bob@example.com,2026-03-01T09:00:00Z,1,1,0,0
+carol@example.com,2026-03-01T09:00:00Z,1,1,0,1
+dave@example.com,2026-03-01T09:00:00Z,0,0,0,0
+erin@example.com,2026-03-01T09:00:00Z,1,0,1,0
+frank@example.com,2026-03-01T09:00:00Z,1,1,0,1
+grace@example.com,2026-03-01T09:00:00Z,1,0,0,0
+heidi@example.com,2026-03-01T09:00:00Z,1,1,0,0
+ivan@example.com,2026-03-01T09:00:00Z,0,0,0,0
+judy@example.com,2026-03-01T09:00:00Z,1,0,1,0

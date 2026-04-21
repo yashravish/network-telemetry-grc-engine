@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ntg-engine
+description: High-Performance Network Telemetry & GRC Risk Engine
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - security
+  - telemetry
+  - grc
+maintainers:
+  - name: Portfolio Project

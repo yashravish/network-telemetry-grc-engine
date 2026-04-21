@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ntg-engine-config
+  labels:
+    app.kubernetes.io/name: ntg-engine
+data:
+  engine.json: |
+    {
+      "log_level": "info",
+      "compliance_mapping_path": "/etc/ntg/configs/compliance-mapping.json",
+      "capture": {
+        "interface": "eth0",
+        "pcap_file": "",
+        "bpf_filter": "ip",
+        "snaplen": 262144,
+        "timeout_ms": 100,
+        "promiscuous": false
+      },
+      "pipeline": { "queue_capacity": 8192, "worker_threads": 4 },
+      "flow_table": {
+        "max_flows": 200000,
+        "idle_expiry_seconds": 120,
+        "sweep_interval_seconds": 5
+      },
+      "rules": {
+        "port_scan": { "unique_dst_ports_threshold": 100, "window_seconds": 10 },
+        "traffic_spike": { "k": 5.0, "ewma_alpha": 0.2, "min_baseline_pps": 50.0, "window_seconds": 5 },
+        "syn_dominance": { "ratio_threshold": 0.8, "min_syns": 50, "window_seconds": 30 }
+      },
+      "output": {
+        "alerts_path": "-",
+        "risk_register_json": "/var/lib/ntg/out/risk_register.json",
+        "risk_register_csv":  "/var/lib/ntg/out/risk_register.csv",
+        "risk_register_md":   "/var/lib/ntg/out/risk_register.md",
+        "client_report_md":   "/var/lib/ntg/out/client_report.md"
+      },
+      "metrics": { "enabled": true, "bind_address": "0.0.0.0", "port": 9090 }
+    }
+  compliance-mapping.json: |
+    {
+      "rules": {
+        "port_scan.v1": {
+          "nist_csf": ["DE.CM-1","DE.AE-2","PR.AC-5"],
+          "iso_27001": ["A.8.16","A.8.20","A.5.7"],
+          "remediation": "Investigate source; confirm perimeter denies non-allowlisted ports.",
+          "default_severity": "high"
+        },
+        "traffic_spike.v1": {
+          "nist_csf": ["DE.AE-1","DE.CM-1","RS.AN-1"],
+          "iso_27001": ["A.8.16","A.8.6","A.5.25"],
+          "remediation": "Correlate spike with rollouts; escalate per IR runbook if unexplained.",
+          "default_severity": "medium"
+        },
+        "syn_dominance.v1": {
+          "nist_csf": ["DE.CM-1","PR.IP-12","RS.MI-1"],
+          "iso_27001": ["A.8.16","A.8.23","A.5.29"],
+          "remediation": "Apply SYN-flood mitigation at L4; preserve evidence for IR.",
+          "default_severity": "high"
+        },
+        "awareness_phishing.v1": {
+          "nist_csf": ["PR.AT-1","PR.AT-2","DE.CM-3"],
+          "iso_27001": ["A.6.3","A.5.7","A.5.24"],
+          "remediation": "Target repeat clickers with just-in-time training.",
+          "default_severity": "medium"
+        }
+      }
+    }

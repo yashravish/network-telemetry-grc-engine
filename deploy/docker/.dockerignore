@@ -1,0 +1,10 @@
+build/
+build-*/
+out/
+.vscode/
+.idea/
+.git/
+*.pyc
+__pycache__/
+examples/*.pcap
+bench_results/

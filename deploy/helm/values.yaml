@@ -1,0 +1,94 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/example/ntg-engine
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# hostNetwork is required for on-host capture; disable and switch to a sidecar /
+# SPAN-mirror model if you need per-pod isolation.
+hostNetwork: true
+
+serviceAccount:
+  create: false
+  name: ""
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+    add: ["NET_RAW", "NET_ADMIN"]
+
+service:
+  type: ClusterIP
+  port: 9090
+
+# Engine tuning - thresholds flow into the ConfigMap.
+engine:
+  logLevel: info
+  capture:
+    interface: eth0
+    pcapFile: ""
+    bpfFilter: "ip"
+    snaplen: 262144
+    timeoutMs: 100
+    promiscuous: false
+  pipeline:
+    queueCapacity: 8192
+    workerThreads: 4
+  flowTable:
+    maxFlows: 200000
+    idleExpirySeconds: 120
+    sweepIntervalSeconds: 5
+  rules:
+    portScan:
+      uniqueDstPortsThreshold: 100
+      windowSeconds: 10
+    trafficSpike:
+      k: 5.0
+      ewmaAlpha: 0.2
+      minBaselinePps: 50.0
+      windowSeconds: 5
+    synDominance:
+      ratioThreshold: 0.8
+      minSyns: 50
+      windowSeconds: 30
+  metrics:
+    enabled: true
+    bindAddress: "0.0.0.0"
+    port: 9090
+  # Full compliance mapping; override from your values file if your compliance
+  # team owns a curated source.
+  complianceMapping:
+    rules:
+      port_scan.v1:
+        nist_csf: ["DE.CM-1", "DE.AE-2", "PR.AC-5"]
+        iso_27001: ["A.8.16", "A.8.20", "A.5.7"]
+        remediation: "Investigate source; confirm perimeter denies non-allowlisted ports."
+        default_severity: "high"
+      traffic_spike.v1:
+        nist_csf: ["DE.AE-1", "DE.CM-1", "RS.AN-1"]
+        iso_27001: ["A.8.16", "A.8.6", "A.5.25"]
+        remediation: "Correlate spike with rollouts; escalate per IR runbook if unexplained."
+        default_severity: "medium"
+      syn_dominance.v1:
+        nist_csf: ["DE.CM-1", "PR.IP-12", "RS.MI-1"]
+        iso_27001: ["A.8.16", "A.8.23", "A.5.29"]
+        remediation: "Apply SYN-flood mitigation at L4; preserve evidence for IR."
+        default_severity: "high"
+      awareness_phishing.v1:
+        nist_csf: ["PR.AT-1", "PR.AT-2", "DE.CM-3"]
+        iso_27001: ["A.6.3", "A.5.7", "A.5.24"]
+        remediation: "Target repeat clickers with just-in-time training."
+        default_severity: "medium"

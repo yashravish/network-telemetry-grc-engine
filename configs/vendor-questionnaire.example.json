@@ -1,0 +1,28 @@
+{
+  "vendor": "Acme SaaS Inc.",
+  "weights": {
+    "mfa": 0.20,
+    "encryption_at_rest": 0.15,
+    "ir_plan": 0.15,
+    "logging": 0.15,
+    "backup_recovery": 0.15,
+    "access_review_cadence": 0.10,
+    "vulnerability_management": 0.10
+  },
+  "answers": {
+    "mfa": "yes",
+    "encryption_at_rest": "partial",
+    "ir_plan": "yes",
+    "logging": "yes",
+    "backup_recovery": "partial",
+    "access_review_cadence": "no",
+    "vulnerability_management": "partial"
+  },
+  "notes": {
+    "mfa": "MFA enforced for all employees; customer-admin MFA optional.",
+    "encryption_at_rest": "Production DB encrypted; backups encrypted in transit but object storage at-rest encryption not confirmed.",
+    "access_review_cadence": "No documented quarterly access review; access is reviewed ad hoc.",
+    "backup_recovery": "Backups exist; restoration exercise performed annually, RTO/RPO not documented.",
+    "vulnerability_management": "Monthly external scan; patch SLA not enforced."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "log_level": "info",
+  "compliance_mapping_path": "configs/compliance-mapping.json",
+
+  "capture": {
+    "interface": "",
+    "pcap_file": "examples/sample.pcap",
+    "bpf_filter": "ip",
+    "snaplen": 262144,
+    "timeout_ms": 100,
+    "promiscuous": false
+  },
+
+  "pipeline": {
+    "queue_capacity": 8192,
+    "worker_threads": 4
+  },
+
+  "flow_table": {
+    "max_flows": 200000,
+    "idle_expiry_seconds": 120,
+    "sweep_interval_seconds": 5
+  },
+
+  "rules": {
+    "port_scan": {
+      "unique_dst_ports_threshold": 50,
+      "window_seconds": 10
+    },
+    "traffic_spike": {
+      "k": 5.0,
+      "ewma_alpha": 0.2,
+      "min_baseline_pps": 50.0,
+      "window_seconds": 5
+    },
+    "syn_dominance": {
+      "ratio_threshold": 0.8,
+      "min_syns": 50,
+      "window_seconds": 30
+    }
+  },
+
+  "output": {
+    "alerts_path": "-",
+    "risk_register_json": "out/risk_register.json",
+    "risk_register_csv":  "out/risk_register.csv",
+    "risk_register_md":   "out/risk_register.md",
+    "client_report_md":   "out/client_report.md"
+  },
+
+  "metrics": {
+    "enabled": true,
+    "bind_address": "0.0.0.0",
+    "port": 9090
+  },
+
+  "vendor": {
+    "questionnaire_path": "configs/vendor-questionnaire.example.json",
+    "output_path": "out/vendor_assessment.md"
+  },
+
+  "phishing": {
+    "campaign_csv": ""
+  }
+}

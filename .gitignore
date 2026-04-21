@@ -1,0 +1,17 @@
+build/
+build-*/
+out/
+cmake-build-*/
+.vscode/
+.idea/
+*.o
+*.a
+*.so
+*.log
+*.pcap.cache
+bench_results/*.csv
+bench_results/*.png
+__pycache__/
+*.pyc
+.venv/
+.env

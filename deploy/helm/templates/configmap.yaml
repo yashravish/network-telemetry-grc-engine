@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ntg.fullname" . }}-config
+  labels:
+    {{- include "ntg.labels" . | nindent 4 }}
+data:
+  engine.json: |
+    {
+      "log_level": {{ .Values.engine.logLevel | quote }},
+      "compliance_mapping_path": "/etc/ntg/configs/compliance-mapping.json",
+      "capture": {
+        "interface": {{ .Values.engine.capture.interface | quote }},
+        "pcap_file": {{ .Values.engine.capture.pcapFile | quote }},
+        "bpf_filter": {{ .Values.engine.capture.bpfFilter | quote }},
+        "snaplen": {{ .Values.engine.capture.snaplen }},
+        "timeout_ms": {{ .Values.engine.capture.timeoutMs }},
+        "promiscuous": {{ .Values.engine.capture.promiscuous }}
+      },
+      "pipeline": {
+        "queue_capacity": {{ .Values.engine.pipeline.queueCapacity }},
+        "worker_threads": {{ .Values.engine.pipeline.workerThreads }}
+      },
+      "flow_table": {
+        "max_flows": {{ .Values.engine.flowTable.maxFlows }},
+        "idle_expiry_seconds": {{ .Values.engine.flowTable.idleExpirySeconds }},
+        "sweep_interval_seconds": {{ .Values.engine.flowTable.sweepIntervalSeconds }}
+      },
+      "rules": {
+        "port_scan": {
+          "unique_dst_ports_threshold": {{ .Values.engine.rules.portScan.uniqueDstPortsThreshold }},
+          "window_seconds": {{ .Values.engine.rules.portScan.windowSeconds }}
+        },
+        "traffic_spike": {
+          "k": {{ .Values.engine.rules.trafficSpike.k }},
+          "ewma_alpha": {{ .Values.engine.rules.trafficSpike.ewmaAlpha }},
+          "min_baseline_pps": {{ .Values.engine.rules.trafficSpike.minBaselinePps }},
+          "window_seconds": {{ .Values.engine.rules.trafficSpike.windowSeconds }}
+        },
+        "syn_dominance": {
+          "ratio_threshold": {{ .Values.engine.rules.synDominance.ratioThreshold }},
+          "min_syns": {{ .Values.engine.rules.synDominance.minSyns }},
+          "window_seconds": {{ .Values.engine.rules.synDominance.windowSeconds }}
+        }
+      },
+      "output": {
+        "alerts_path": "-",
+        "risk_register_json": "/var/lib/ntg/out/risk_register.json",
+        "risk_register_csv":  "/var/lib/ntg/out/risk_register.csv",
+        "risk_register_md":   "/var/lib/ntg/out/risk_register.md",
+        "client_report_md":   "/var/lib/ntg/out/client_report.md"
+      },
+      "metrics": {
+        "enabled": {{ .Values.engine.metrics.enabled }},
+        "bind_address": {{ .Values.engine.metrics.bindAddress | quote }},
+        "port": {{ .Values.engine.metrics.port }}
+      }
+    }
+  compliance-mapping.json: |
+{{ toJson .Values.engine.complianceMapping | indent 4 }}

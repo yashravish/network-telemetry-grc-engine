@@ -1,0 +1,29 @@
+{
+  "_comment": "rule_id -> {nist_csf, iso_27001, remediation, default_severity}. Owned by the compliance team. References follow NIST CSF v2.0 category codes and ISO/IEC 27001:2022 Annex A controls.",
+  "rules": {
+    "port_scan.v1": {
+      "nist_csf": ["DE.CM-1", "DE.AE-2", "PR.AC-5"],
+      "iso_27001": ["A.8.16", "A.8.20", "A.5.7"],
+      "remediation": "Investigate source. If external, confirm perimeter firewall denies non-allowlisted destination ports and enable alerting on scan fingerprints at the edge. If internal, verify segmentation and host-based egress policy.",
+      "default_severity": "high"
+    },
+    "traffic_spike.v1": {
+      "nist_csf": ["DE.AE-1", "DE.CM-1", "RS.AN-1"],
+      "iso_27001": ["A.8.16", "A.8.6", "A.5.25"],
+      "remediation": "Correlate spike with scheduled rollouts or legitimate traffic events. If unexplained, capture samples and compare against recent CVEs or exfiltration patterns; escalate per IR runbook.",
+      "default_severity": "medium"
+    },
+    "syn_dominance.v1": {
+      "nist_csf": ["DE.CM-1", "PR.IP-12", "RS.MI-1"],
+      "iso_27001": ["A.8.16", "A.8.23", "A.5.29"],
+      "remediation": "Apply SYN-flood mitigation (SYN cookies, rate limit per source) at the nearest L4 device. Confirm upstream DDoS protection is in policy. Preserve evidence for IR.",
+      "default_severity": "high"
+    },
+    "awareness_phishing.v1": {
+      "nist_csf": ["PR.AT-1", "PR.AT-2", "DE.CM-3"],
+      "iso_27001": ["A.6.3", "A.5.7", "A.5.24"],
+      "remediation": "Target repeat clickers with just-in-time training. Review click-to-report ratio; if reporting is low, improve the reporting UX and run a refresher campaign within 30 days.",
+      "default_severity": "medium"
+    }
+  }
+}
